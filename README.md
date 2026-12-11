@@ -8,8 +8,6 @@
 | Section | IDA3 |
 | Theme | Music |
 
-- Place the project in the following folder structure:
-
 ```text
 Witten_Etriel_Music/
 ├── index.html
