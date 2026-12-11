@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Find answers and help for using the Musique website."
+    />
+    <title>Musique | FAQ &amp; Help</title>
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body>
+    <nav aria-label="Main navigation">
+      <a class="logo" href="../index.html">Musique</a>
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="modern-music.html">Modern Music</a>
+        <a href="genres.html">Genres</a>
+        <a href="frequencies.html">Frequencies</a>
+        <a href="instruments.html">Instruments</a>
+        <a href="faq.html" aria-current="page">FAQ</a>
+      </div>
+    </nav>
+    <main>
+      <section class="slide cream page-faq">
+        <span class="eyebrow" aria-hidden="true">Help / FAQ</span>
+        <span class="visual-mark" aria-hidden="true">?</span>
+        <h1>FAQ &amp; WEBSITE HELP</h1>
+        <p>Answers to common questions about exploring Musique.</p>
+        <div class="faq-list">
+          <details>
+            <summary>How do I navigate the website?</summary>
+            <p>Use the navigation bar at the top of every page to open a major topic. The Previous and Next buttons move between related lessons.</p>
+          </details>
+          <details>
+            <summary>Where can I learn about musical genres?</summary>
+            <p>Open Genres from the navigation bar, then select Learn More under a genre such as hip-hop, rock, jazz, R&amp;B, punk rock, or funk.</p>
+          </details>
+          <details>
+            <summary>What do frequencies tell me about sound?</summary>
+            <p>The Frequencies section explains pitch, notes, octaves, and common frequency ranges in plain language.</p>
+          </details>
+          <details>
+            <summary>Can I use this website on a phone?</summary>
+            <p>Yes. The layout adjusts for smaller screens, and the navigation bar scrolls horizontally when needed.</p>
+          </details>
+        </div>
+        <section class="comment-section" aria-labelledby="comment-heading">
+          <h2 id="comment-heading">Leave a Comment</h2>
+          <form id="comment-form" class="comment-form">
+            <label for="comment-name">Name</label>
+            <input id="comment-name" name="name" type="text" autocomplete="name" required />
+
+            <label for="comment-gmail">Gmail</label>
+            <div class="gmail-field">
+              <input
+                id="comment-gmail"
+                name="gmail"
+                type="text"
+                inputmode="email"
+                autocomplete="email"
+                aria-describedby="gmail-suffix"
+                required
+              />
+              <span id="gmail-suffix">@gmail.com</span>
+            </div>
+
+            <label for="comment-message">Comment</label>
+            <textarea id="comment-message" name="message" rows="4" required></textarea>
+
+            <button type="submit" class="button">Post Comment</button>
+          </form>
+          <div id="comments-list" class="comments-list" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+    <script>
+      const commentForm = document.querySelector("#comment-form");
+      const commentsList = document.querySelector("#comments-list");
+      const storageKey = "musique-faq-comments";
+      const resetKey = "musique-faq-comments-reset-v1";
+
+      if (localStorage.getItem(resetKey) !== "1") {
+        localStorage.removeItem(storageKey);
+        localStorage.setItem(resetKey, "1");
+      }
+
+      function getComments() {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey)) || [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveComments(comments) {
+        localStorage.setItem(storageKey, JSON.stringify(comments));
+      }
+
+      function renderComments() {
+        const comments = getComments();
+        commentsList.replaceChildren();
+
+        if (comments.length === 0) {
+          const emptyMessage = document.createElement("p");
+          emptyMessage.className = "comment-empty";
+          emptyMessage.textContent = "No comments yet.";
+          commentsList.append(emptyMessage);
+          return;
+        }
+
+        comments.slice().reverse().forEach((comment) => {
+          const article = document.createElement("article");
+          article.className = "comment";
+
+          const author = document.createElement("h3");
+          author.textContent = `${comment.name} · ${comment.gmail}`;
+
+          const message = document.createElement("p");
+          message.textContent = comment.message;
+
+          article.append(author, message);
+          commentsList.append(article);
+        });
+      }
+
+      commentForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const name = document.querySelector("#comment-name").value.trim();
+        const gmailInput = document.querySelector("#comment-gmail");
+        const gmailName = gmailInput.value.trim().replace(/@.*$/, "").trim();
+        const message = document.querySelector("#comment-message").value.trim();
+
+        if (!name || !gmailName || !message) {
+          return;
+        }
+
+        const comments = getComments();
+        comments.push({
+          name,
+          gmail: `${gmailName}@gmail.com`,
+          message,
+        });
+        saveComments(comments);
+        commentForm.reset();
+        renderComments();
+      });
+
+      renderComments();
+    </script>
+    <footer>Music Website</footer>
+  </body>
+</html>
